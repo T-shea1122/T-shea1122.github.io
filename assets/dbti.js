@@ -125,6 +125,15 @@ async function buildResultCardBlob(){
   if(!blob)throw new Error('Result card generation failed');
   return blob;
 }
+async function shareTextResult(title,text,url){
+  if(typeof navigator.share!=='function')return false;
+  try{await navigator.share({title,text,url});toast('已打开系统分享');return true;}
+  catch(error){if(error?.name==='AbortError')return 'cancelled';return false;}
+}
+async function copyResultLink(text,url){
+  try{await navigator.clipboard.writeText(`${text}\n${url}`);toast('结果链接已复制，可直接粘贴分享');return true;}
+  catch(error){window.prompt('请复制结果链接',url);return false;}
+}
 async function share(){
   const r=state.result;
   if(!r)return;
@@ -136,19 +145,24 @@ async function share(){
     try{
       const blob=await buildResultCardBlob();
       const file=new File([blob],`DBTI-${r.code}-分享卡.png`,{type:'image/png'});
-      if(typeof navigator.share==='function' && typeof navigator.canShare==='function' && navigator.canShare({files:[file]})){
+      const canShareImage=typeof navigator.share==='function' && (typeof navigator.canShare!=='function' || navigator.canShare({files:[file]}));
+      if(canShareImage){
         try{await navigator.share({title:'我的 DBTI 结果卡',text,url,files:[file]});toast('已打开图片分享');return;}catch(error){if(error?.name==='AbortError')return;}
       }
+      const textShare=await shareTextResult('我的 DBTI 结果',text,url);
+      if(textShare)return;
       if(navigator.clipboard?.write && window.ClipboardItem){
         try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('结果卡图片已复制，可直接粘贴分享');return;}catch(error){}
       }
       downloadBlob(blob,`DBTI-${r.code}-分享卡.png`);
-      toast('设备不支持图片分享，结果卡已自动保存');
+      const copied=await copyResultLink(text,url);
+      toast(copied?'结果卡已保存，结果链接也已复制':'分享受限，已保存结果卡图片');
       return;
-    }catch(error){toast('结果卡生成失败，请使用保存卡片');return;}
+    }catch(error){const textShare=await shareTextResult('我的 DBTI 结果',text,url);if(textShare)return;await copyResultLink(text,url);return;}
   }
-  if(typeof navigator.share==='function'){try{await navigator.share({title:'我的 DBTI 结果',text,url});return;}catch(error){if(error?.name==='AbortError')return;}}
-  try{await navigator.clipboard.writeText(`${text}\n${url}`);toast('结果链接已复制');}catch(error){window.prompt('请复制结果链接',url);}
+  const textShare=await shareTextResult('我的 DBTI 结果',text,url);
+  if(textShare)return;
+  await copyResultLink(text,url);
 }
 async function downloadCard(){
   const r=state.result;
