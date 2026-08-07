@@ -121,9 +121,16 @@ async function buildResultCardBlob(){
   ctx.fillStyle='rgba(255,255,255,.58)';
   ctx.font=`500 ${Math.round(canvas.width*.014)}px "Noto Sans SC", sans-serif`;
   ctx.fillText('DBTI 梦脑类型测试',pad*1.7,panelY+panelH-pad*.55);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
   if(!blob)throw new Error('Result card generation failed');
   return blob;
+}
+async function openImageShareSheet(blob,r){
+  const file=new File([blob],`DBTI-${r.code}-梦境结果.jpg`,{type:'image/jpeg'});
+  const canShareImage=typeof navigator.share==='function' && (typeof navigator.canShare!=='function' || navigator.canShare({files:[file]}));
+  if(!canShareImage)return false;
+  try{await navigator.share({files:[file]});toast('已打开图片操作面板');return true;}
+  catch(error){if(error?.name==='AbortError')return true;return false;}
 }
 async function shareTextResult(title,text,url){
   if(typeof navigator.share!=='function')return false;
@@ -144,21 +151,14 @@ async function share(){
   if(cardPath){
     try{
       const blob=await buildResultCardBlob();
-      const file=new File([blob],`DBTI-${r.code}-分享卡.png`,{type:'image/png'});
-      const canShareImage=typeof navigator.share==='function' && (typeof navigator.canShare!=='function' || navigator.canShare({files:[file]}));
-      if(canShareImage){
-        try{await navigator.share({title:'我的 DBTI 结果卡',text,url,files:[file]});toast('已打开图片分享');return;}catch(error){if(error?.name==='AbortError')return;}
-      }
-      const textShare=await shareTextResult('我的 DBTI 结果',text,url);
-      if(textShare)return;
+      if(await openImageShareSheet(blob,r))return;
       if(navigator.clipboard?.write && window.ClipboardItem){
-        try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('结果卡图片已复制，可直接粘贴分享');return;}catch(error){}
+        try{await navigator.clipboard.write([new ClipboardItem({'image/jpeg':blob})]);toast('结果卡图片已复制，可直接粘贴分享');return;}catch(error){}
       }
-      downloadBlob(blob,`DBTI-${r.code}-分享卡.png`);
-      const copied=await copyResultLink(text,url);
-      toast(copied?'结果卡已保存，结果链接也已复制':'分享受限，已保存结果卡图片');
+      downloadBlob(blob,`DBTI-${r.code}-梦境结果.jpg`);
+      toast('系统不支持图片面板，结果卡已保存');
       return;
-    }catch(error){const textShare=await shareTextResult('我的 DBTI 结果',text,url);if(textShare)return;await copyResultLink(text,url);return;}
+    }catch(error){toast('结果卡生成失败，请重试');return;}
   }
   const textShare=await shareTextResult('我的 DBTI 结果',text,url);
   if(textShare)return;
@@ -167,7 +167,7 @@ async function share(){
 async function downloadCard(){
   const r=state.result;
   if(!RESULT_CARD_IMAGES[r?.code]){toast('当前类型暂未配置结果卡');return;}
-  try{const blob=await buildResultCardBlob();downloadBlob(blob,`DBTI-${r.code}-结果卡.png`);toast('带人格图和配方的结果卡已保存');}
+  try{const blob=await buildResultCardBlob();if(await openImageShareSheet(blob,r))return;downloadBlob(blob,`DBTI-${r.code}-梦境结果.jpg`);toast('结果卡已保存');}
   catch(error){toast('结果卡生成失败，请重试');}
 }
 function restoreSharedResult() { const raw=new URLSearchParams(window.location.search).get('answers'); if(!raw || !/^[0-3]{15}$/.test(raw))return; state.answers=[...raw].map(Number); calculate(); renderResult(); showScreen('result'); }

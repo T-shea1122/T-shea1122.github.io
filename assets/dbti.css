@@ -151,6 +151,7 @@ button { font:inherit; touch-action:manipulation; }
 .card-details-actions { position:relative; z-index:1; display:flex; gap:8px; margin-top:16px; }
 .card-button { min-height:34px; padding:7px 12px; color:#fff; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.45); border-radius:999px; cursor:pointer; font-size:11px; }
 .card-button:first-child { color:var(--purple-deep); background:#fff; border-color:#fff; }
+.card-button-wide { min-width:156px; }
 .result-hero { position:relative; overflow:hidden; padding:24px; color:#fff; border-radius:24px; background:linear-gradient(150deg,#5141ad 0%,#7955d7 55%,#ae73e8 100%); box-shadow:0 16px 38px rgba(82,55,154,.20); }
 .result-hero::after { content:""; position:absolute; top:26px; right:28px; width:44px; height:44px; border-radius:50%; background:#fff2b6; box-shadow:0 0 24px rgba(255,238,162,.52); }
 .result-hero .kicker { color:rgba(255,255,255,.62); }
