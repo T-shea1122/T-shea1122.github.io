@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f1efe9" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="description" content="DBTI 梦境类型测试：测测你的大脑下班后，到底在拍什么。" />
+    <title>测测你的 DBTI｜梦脑类型测试</title>
+    <link rel="stylesheet" href="./assets/dbti.css" />
+  </head>
+  <body>
+    <main class="app-shell" id="app" aria-live="polite">
+      <section class="screen screen-intro is-active" data-screen="intro" aria-labelledby="intro-title">
+        <div class="intro-copy">
+          <p class="kicker"><span class="kicker-dot"></span> STAR PUSH · DBTI <span class="version">V1.0</span></p>
+          <h1 id="intro-title">测测你的<br /><em>梦脑类型</em></h1>
+          <p class="intro-subtitle">你的大脑下班后，<br />到底在拍什么？</p>
+          <p class="intro-note">15 道梦境情境题 · 约 2 分钟 · 娱乐型测试</p>
+          <button class="button button-primary button-large" type="button" data-action="start">
+            开始测测 <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p class="disclaimer">仅供娱乐，不用于心理诊断、命运预测或医学判断。</p>
+        </div>
+        <div class="dream-console" aria-hidden="true">
+          <div class="console-top"><span>DBTI DREAM SCAN</span><span class="live-dot">ONLINE</span></div>
+          <div class="console-screen">
+            <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+            <div class="console-center"><strong>?</strong><span>dream log</span></div>
+            <span class="signal signal-1">signal_07</span><span class="signal signal-2">/// 1011</span><span class="signal signal-3">replay</span>
+          </div>
+          <div class="console-bottom"><span>梦境采样已就绪</span><span>10 TYPES / 15 Q</span></div>
+        </div>
+        <div class="intro-footer"><span>STAR PUSH / 梦境</span><span>你的梦，默认只属于你</span></div>
+      </section>
+
+      <section class="screen screen-quiz" data-screen="quiz" aria-labelledby="question-title" hidden>
+        <header class="quiz-header">
+          <button class="icon-button" type="button" data-action="quit" aria-label="退出测试" title="退出测试">×</button>
+          <div class="quiz-brand"><img class="brand-logo" src="./assets/starpush-logo-banner.png" alt="STAR PUSH" /><span>DBTI 梦脑类型测试</span></div>
+          <span class="quiz-count" id="quiz-count">第 1 / 15 题</span>
+        </header>
+        <div class="progress-track" aria-label="答题进度"><span id="progress-fill"></span></div>
+        <div class="quiz-body">
+          <p class="question-index" id="question-index">QUESTION 01</p>
+          <h2 id="question-title"></h2>
+          <div class="option-list" id="option-list" role="radiogroup" aria-label="答案选项"></div>
+        </div>
+        <footer class="quiz-footer">
+          <button class="text-button" type="button" data-action="previous" id="previous-button">← 上一题</button>
+          <button class="button button-primary" type="button" data-action="next" id="next-button" disabled>确认并继续 <span aria-hidden="true">↗</span></button>
+        </footer>
+      </section>
+
+      <section class="screen screen-loading" data-screen="loading" hidden>
+        <div class="loading-card">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <p class="kicker">DBTI / ANALYZING</p>
+          <h2>正在读取昨晚的<br />服务器日志……</h2>
+          <p>把你的答案重新拼成一场梦。</p>
+        </div>
+      </section>
+
+      <section class="screen screen-result" data-screen="result" aria-labelledby="result-title" hidden>
+        <header class="result-header"><img class="brand-logo" src="./assets/starpush-logo-banner.png" alt="STAR PUSH" /><span class="result-header-label">DBTI · 梦境采样报告</span><span id="result-date"></span></header>
+        <div class="result-grid">
+          <figure class="result-art-card" id="result-art-card" hidden>
+            <img id="result-card-image" src="" alt="" />
+            <div class="card-overlay" id="card-overlay">
+              <img class="card-overlay-logo" src="./assets/starpush-logo-banner.png" alt="" />
+              <p>YOUR DREAM RECIPE</p>
+              <strong id="result-art-title"></strong>
+              <span id="result-card-line"></span>
+              <div class="card-factor-list" id="card-factor-list"></div>
+              <div class="card-overlay-actions">
+                <button class="card-button" type="button" data-action="share">分享卡片 <span aria-hidden="true">↗</span></button>
+                <button class="card-button" type="button" data-action="download">保存卡片</button>
+              </div>
+            </div>
+            <figcaption>你的 DBTI 梦境结果卡</figcaption>
+          </figure>
+          <article class="result-hero" id="result-hero">
+            <p class="kicker">YOUR DREAM BRAIN TYPE</p>
+            <div class="result-code" id="result-code">WTF</div>
+            <h1 id="result-title">离谱梦厂</h1>
+            <p class="result-full-name" id="result-full-name"></p>
+            <div class="result-rule"></div>
+            <p class="result-description" id="result-description"></p>
+            <p class="result-share-line" id="result-share-line"></p>
+          </article>
+          <aside class="formula-panel">
+            <div class="panel-heading"><span>01</span><h2>你的梦境核心配方</h2></div>
+            <p class="panel-hint">本次题库中的相对命中强度</p>
+            <div class="factor-list" id="factor-list"></div>
+            <p class="formula-summary" id="formula-summary"></p>
+          </aside>
+        </div>
+        <section class="detail-section" id="detail-section" hidden>
+          <div class="panel-heading"><span>02</span><h2>完整十项因素</h2></div>
+          <p class="panel-hint">强度 = 本次题库命中分 ÷ 18 × 100，不代表人群百分位。</p>
+          <div class="detail-list" id="detail-list"></div>
+        </section>
+        <footer class="result-actions">
+          <button class="button button-secondary" type="button" data-action="details" id="details-button">查看完整十项</button>
+          <button class="button button-secondary" type="button" data-action="download" id="download-button" hidden>保存结果卡</button>
+          <button class="button button-primary" type="button" data-action="share" id="share-button">分享我的结果 <span aria-hidden="true">↗</span></button>
+          <button class="text-button" type="button" data-action="restart">重新测一次</button>
+        </footer>
+        <p class="result-disclaimer">DBTI 是娱乐型梦境分类测试，不提供确定性解梦或任何医疗建议。</p>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./assets/dbti.js"></script>
+  </body>
+</html>
