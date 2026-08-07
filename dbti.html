@@ -24,13 +24,17 @@
           <p class="disclaimer">仅供娱乐，不用于心理诊断、命运预测或医学判断。</p>
         </div>
         <div class="dream-console" aria-hidden="true">
-          <div class="console-top"><span>DBTI DREAM SCAN</span><span class="live-dot">ONLINE</span></div>
+          <div class="console-top"><span><i class="status-pulse"></i> DBTI DREAM SCAN</span><span class="live-dot">SIGNAL ONLINE</span></div>
           <div class="console-screen">
+            <div class="scan-grid"></div>
+            <div class="scan-beam"></div>
             <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
-            <div class="console-center"><strong>?</strong><span>dream log</span></div>
-            <span class="signal signal-1">signal_07</span><span class="signal signal-2">/// 1011</span><span class="signal signal-3">replay</span>
+            <span class="dream-node node-a"></span><span class="dream-node node-b"></span><span class="dream-node node-c"></span>
+            <div class="console-center"><span class="core-label">DREAM CORE</span><strong>?</strong><span>等待你的梦境样本</span></div>
+            <span class="signal signal-1">MEMORY_07</span><span class="signal signal-2">MOOD / 1011</span><span class="signal signal-3">SCENE_REPLAY</span>
+            <div class="scan-meter"><span>采样同步率</span><i><b></b></i><em>READY</em></div>
           </div>
-          <div class="console-bottom"><span>梦境采样已就绪</span><span>10 TYPES / 15 Q</span></div>
+          <div class="console-bottom"><span><i class="ready-dot"></i> 梦境采样已就绪</span><span>10 TYPES&nbsp; · &nbsp;15 Q</span></div>
         </div>
         <div class="intro-footer"><span>STAR PUSH / 梦境</span><span>你的梦，默认只属于你</span></div>
       </section>
@@ -65,21 +69,29 @@
       <section class="screen screen-result" data-screen="result" aria-labelledby="result-title" hidden>
         <header class="result-header"><img class="brand-logo" src="./assets/starpush-logo-banner.png" alt="STAR PUSH" /><span class="result-header-label">DBTI · 梦境采样报告</span><span id="result-date"></span></header>
         <div class="result-grid">
-          <figure class="result-art-card" id="result-art-card" hidden>
-            <img id="result-card-image" src="" alt="" />
-            <div class="card-overlay" id="card-overlay">
-              <img class="card-overlay-logo" src="./assets/starpush-logo-banner.png" alt="" />
+          <div class="result-share-card" id="result-share-card" hidden>
+            <figure class="result-art-card" id="result-art-card">
+              <img id="result-card-image" src="" alt="" />
+              <figcaption>你的 DBTI 梦境结果卡</figcaption>
+            </figure>
+            <section class="card-details" id="card-details" aria-label="本次测试结果">
+              <img class="card-details-logo" src="./assets/starpush-logo-banner.png" alt="STAR PUSH" />
               <p>YOUR DREAM RECIPE</p>
               <strong id="result-art-title"></strong>
               <span id="result-card-line"></span>
-              <div class="card-factor-list" id="card-factor-list"></div>
-              <div class="card-overlay-actions">
+              <div class="card-details-content">
+                <div class="card-factor-list" id="card-factor-list"></div>
+                <div class="card-qr">
+                  <img src="./assets/dbti-test-qr.png" alt="参加 DBTI 测试的二维码" />
+                  <span>扫码参加测试</span>
+                </div>
+              </div>
+              <div class="card-details-actions">
                 <button class="card-button" type="button" data-action="share">分享卡片 <span aria-hidden="true">↗</span></button>
                 <button class="card-button" type="button" data-action="download">保存卡片</button>
               </div>
-            </div>
-            <figcaption>你的 DBTI 梦境结果卡</figcaption>
-          </figure>
+            </section>
+          </div>
           <article class="result-hero" id="result-hero">
             <p class="kicker">YOUR DREAM BRAIN TYPE</p>
             <div class="result-code" id="result-code">WTF</div>

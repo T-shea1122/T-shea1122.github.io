@@ -47,7 +47,7 @@ const screens = [...document.querySelectorAll('[data-screen]')];
 function showScreen(name) { screens.forEach(s => { const active=s.dataset.screen===name; s.hidden=!active; s.classList.toggle('is-active',active); }); window.scrollTo({top:0, behavior:'smooth'}); }
 function renderQuestion() { const q=QUESTIONS[state.current]; $('#quiz-count').textContent=`第 ${state.current+1} / ${QUESTIONS.length} 题`; $('#question-index').textContent=`QUESTION ${String(state.current+1).padStart(2,'0')}`; $('#question-title').textContent=q.text; $('#progress-fill').style.width=`${((state.current+1)/QUESTIONS.length)*100}%`; $('#previous-button').disabled=state.current===0; $('#previous-button').style.opacity=state.current===0?'.35':'1'; const list=$('#option-list'); list.innerHTML=''; q.options.forEach((o,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='option'; b.setAttribute('role','radio'); b.setAttribute('aria-checked',String(state.answers[state.current]===i)); b.innerHTML=`<span class="option-label">${o.label}</span><span class="option-text">${o.text}</span>`; if(state.answers[state.current]===i)b.classList.add('is-selected'); b.addEventListener('click',()=>{state.answers[state.current]=i; renderQuestion();}); list.appendChild(b); }); $('#next-button').disabled=state.answers[state.current]===null; $('#next-button').innerHTML=state.current===QUESTIONS.length-1?'生成我的结果 <span aria-hidden="true">↗</span>':'确认并继续 <span aria-hidden="true">↗</span>'; }
 function calculate() { const scores=Object.fromEntries(CODES.map(c=>[c,0])); const hits=Object.fromEntries(CODES.map(c=>[c,0])); const masks=Object.fromEntries(CODES.map(c=>[c,0])); state.answers.forEach((index,qi)=>{ const o=QUESTIONS[qi].options[index]; scores[o.primary]+=2; scores[o.related]+=1; hits[o.primary]++; masks[o.primary] |= 1 << (o.tieRank-1); }); const ordered=[...CODES].sort((a,b)=>scores[b]-scores[a] || hits[b]-hits[a] || masks[b]-masks[a] || TYPES[b].priority-TYPES[a].priority); const code=ordered[0]; const top=[...CODES].sort((a,b)=>scores[b]-scores[a] || TYPES[b].priority-TYPES[a].priority).slice(0,4); const total=top.reduce((sum,c)=>sum+scores[c],0); const exact=top.map(c=>({code:c,raw:scores[c]/total*100})); const values=exact.map(x=>Math.floor(x.raw)); let remainder=100-values.reduce((a,b)=>a+b,0); [...exact].sort((a,b)=>(b.raw-Math.floor(b.raw))-(a.raw-Math.floor(a.raw))).forEach(x=>{if(remainder>0){values[top.indexOf(x.code)]++;remainder--;}}); const topFactors=top.map((c,i)=>({code:c,percent:values[i],score:scores[c]})); state.result={code,scores,hits,masks,topFactors}; return state.result; }
-function renderResult() { const r=state.result; const t=TYPES[r.code]; const cardPath=RESULT_CARD_IMAGES[r.code]; $('#result-code').textContent=r.code; $('#result-title').textContent=t.shareName; $('#result-full-name').textContent=t.fullName; $('#result-description').textContent=t.description; $('#result-share-line').textContent=t.shareLine; $('#result-date').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}).replaceAll('/','.'); const art=$('#result-art-card'); const hero=$('#result-hero'); const download=$('#download-button'); const shareButton=$('#share-button'); if(cardPath){ art.hidden=false; $('#result-card-image').src=cardPath; $('#result-card-image').alt=`${r.code} ${t.fullName} DBTI 梦境结果卡`; $('#result-art-title').textContent=`${r.code}｜${t.shareName}`; $('#result-card-line').textContent=t.shareLine; $('#card-factor-list').innerHTML=r.topFactors.map(f=>`<span><b>${f.code}</b> ${TYPES[f.code].factorName} ${f.percent}%</span>`).join(''); hero.hidden=true; download.hidden=true; shareButton.hidden=true; } else { art.hidden=true; hero.hidden=false; download.hidden=true; shareButton.hidden=false; } const fl=$('#factor-list'); fl.innerHTML=r.topFactors.map(f=>`<div class="factor-row"><div class="factor-meta"><span><strong>${f.code}</strong> ${TYPES[f.code].factorName}</span><strong>${f.percent}%</strong></div><div class="factor-bar"><span style="width:${f.percent}%"></span></div></div>`).join(''); $('#formula-summary').textContent=`你的梦主要由${TYPES[r.topFactors[0].code].factorName}构成，加入${TYPES[r.topFactors[1].code].factorName}，偶尔${TYPES[r.topFactors[2].code].factorName}，并随机触发${TYPES[r.topFactors[3].code].factorName}。`; $('#detail-list').innerHTML=[...CODES].sort((a,b)=>r.scores[b]-r.scores[a] || TYPES[b].priority-TYPES[a].priority).map(c=>`<div class="detail-row"><span class="detail-label"><strong>${c}</strong> ${TYPES[c].factorName}</span><div class="detail-track"><span style="width:${Math.min(100,Math.round(r.scores[c]/18*100))}%"></span></div><span class="detail-value">${Math.round(r.scores[c]/18*100)}%</span></div>`).join(''); $('#detail-section').hidden=true; $('#details-button').textContent='查看完整十项'; }
+function renderResult() { const r=state.result; const t=TYPES[r.code]; const cardPath=RESULT_CARD_IMAGES[r.code]; $('#result-code').textContent=r.code; $('#result-title').textContent=t.shareName; $('#result-full-name').textContent=t.fullName; $('#result-description').textContent=t.description; $('#result-share-line').textContent=t.shareLine; $('#result-date').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}).replaceAll('/','.'); const shareCard=$('#result-share-card'); const hero=$('#result-hero'); const download=$('#download-button'); const shareButton=$('#share-button'); if(cardPath){ shareCard.hidden=false; $('#result-card-image').src=cardPath; $('#result-card-image').alt=`${r.code} ${t.fullName} DBTI 梦境结果卡`; $('#result-art-title').textContent=`${r.code}｜${t.shareName}`; $('#result-card-line').textContent=t.shareLine; $('#card-factor-list').innerHTML=r.topFactors.map(f=>`<span><b>${f.code}</b> ${TYPES[f.code].factorName} ${f.percent}%</span>`).join(''); hero.hidden=true; download.hidden=true; shareButton.hidden=true; } else { shareCard.hidden=true; hero.hidden=false; download.hidden=true; shareButton.hidden=false; } const fl=$('#factor-list'); fl.innerHTML=r.topFactors.map(f=>`<div class="factor-row"><div class="factor-meta"><span><strong>${f.code}</strong> ${TYPES[f.code].factorName}</span><strong>${f.percent}%</strong></div><div class="factor-bar"><span style="width:${f.percent}%"></span></div></div>`).join(''); $('#formula-summary').textContent=`你的梦主要由${TYPES[r.topFactors[0].code].factorName}构成，加入${TYPES[r.topFactors[1].code].factorName}，偶尔${TYPES[r.topFactors[2].code].factorName}，并随机触发${TYPES[r.topFactors[3].code].factorName}。`; $('#detail-list').innerHTML=[...CODES].sort((a,b)=>r.scores[b]-r.scores[a] || TYPES[b].priority-TYPES[a].priority).map(c=>`<div class="detail-row"><span class="detail-label"><strong>${c}</strong> ${TYPES[c].factorName}</span><div class="detail-track"><span style="width:${Math.min(100,Math.round(r.scores[c]/18*100))}%"></span></div><span class="detail-value">${Math.round(r.scores[c]/18*100)}%</span></div>`).join(''); $('#detail-section').hidden=true; $('#details-button').textContent='查看完整十项'; }
 function start() { state.current=0; state.answers.fill(null); state.result=null; window.history.replaceState({},'',window.location.pathname); renderQuestion(); showScreen('quiz'); }
 function finish() { showScreen('loading'); window.setTimeout(()=>{calculate(); renderResult(); showScreen('result');},850); }
 function getShareUrl() { const url=new URL(window.location.href); url.search=''; url.searchParams.set('answers',state.answers.join('')); return url.toString(); }
@@ -63,16 +63,22 @@ async function buildResultCardBlob(){
   if(image.decode){try{await image.decode();}catch(error){}}
   const canvas=document.createElement('canvas');
   canvas.width=image.naturalWidth||2048;
-  canvas.height=image.naturalHeight||2048;
+  const artHeight=image.naturalHeight||2048;
+  const panelHeight=Math.round(canvas.width*.48);
+  canvas.height=artHeight+panelHeight;
   const ctx=canvas.getContext('2d');
-  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#f7f6fb';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0,canvas.width,artHeight);
   const t=TYPES[r.code];
   const pad=Math.round(canvas.width*.06);
-  const panelY=Math.round(canvas.height*.65);
-  const panelH=canvas.height-panelY-pad;
-  ctx.fillStyle='rgba(45,30,91,.90)';
-  roundedRect(ctx,pad,panelY,canvas.width-pad*2,panelH,Math.round(canvas.width*.035));
-  ctx.fill();
+  const panelY=artHeight;
+  const panelH=panelHeight;
+  const panelGradient=ctx.createLinearGradient(0,panelY,canvas.width,panelY+panelH);
+  panelGradient.addColorStop(0,'#30205f');
+  panelGradient.addColorStop(1,'#49337f');
+  ctx.fillStyle=panelGradient;
+  ctx.fillRect(0,panelY,canvas.width,panelH);
   try{
     const logo=await loadCanvasImage('./assets/starpush-logo-banner.png');
     const logoWidth=Math.round(canvas.width*.25);
@@ -94,9 +100,24 @@ async function buildResultCardBlob(){
   const factorY=lineY+Math.round(canvas.width*.065);
   ctx.font=`600 ${Math.round(canvas.width*.019)}px "Noto Sans SC", sans-serif`;
   r.topFactors.forEach((f,i)=>{const x=pad*1.7+(i%2)*Math.round(canvas.width*.39);const y=factorY+Math.floor(i/2)*Math.round(canvas.width*.055);ctx.fillStyle=i===0?'#fff0a8':'rgba(255,255,255,.86)';ctx.fillText(`${f.code} ${TYPES[f.code].factorName} ${f.percent}%`,x,y);});
+  try{
+    const qr=await loadCanvasImage('./assets/dbti-test-qr.png');
+    const qrSize=Math.round(canvas.width*.13);
+    const qrX=canvas.width-pad*1.15-qrSize;
+    const qrY=panelY+panelH-qrSize-pad*.65;
+    ctx.fillStyle='#ffffff';
+    roundedRect(ctx,qrX-pad*.08,qrY-pad*.08,qrSize+pad*.16,qrSize+pad*.16,Math.round(canvas.width*.012));
+    ctx.fill();
+    ctx.drawImage(qr,qrX,qrY,qrSize,qrSize);
+    ctx.fillStyle='rgba(255,255,255,.72)';
+    ctx.font=`500 ${Math.round(canvas.width*.014)}px "Noto Sans SC", sans-serif`;
+    ctx.textAlign='center';
+    ctx.fillText('扫码参加测试',qrX+qrSize/2,qrY+qrSize+pad*.32);
+    ctx.textAlign='left';
+  }catch(error){}
   ctx.fillStyle='rgba(255,255,255,.58)';
   ctx.font=`500 ${Math.round(canvas.width*.014)}px "Noto Sans SC", sans-serif`;
-  ctx.fillText('DBTI 梦脑类型测试',pad*1.7,canvas.height-pad*1.45);
+  ctx.fillText('DBTI 梦脑类型测试',pad*1.7,panelY+panelH-pad*.55);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob)throw new Error('Result card generation failed');
   return blob;
