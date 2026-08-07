@@ -59,10 +59,20 @@
 
       <section class="screen screen-loading" data-screen="loading" hidden>
         <div class="loading-card">
-          <span class="loading-spinner" aria-hidden="true"></span>
-          <p class="kicker">DBTI / ANALYZING</p>
-          <h2>正在读取昨晚的<br />服务器日志……</h2>
-          <p>把你的答案重新拼成一场梦。</p>
+          <div class="analysis-visual" aria-hidden="true">
+            <div class="analysis-grid"></div>
+            <div class="analysis-scanline"></div>
+            <div class="analysis-orbit analysis-orbit-a"></div>
+            <div class="analysis-orbit analysis-orbit-b"></div>
+            <div class="analysis-orbit analysis-orbit-c"></div>
+            <span class="analysis-node analysis-node-a"></span><span class="analysis-node analysis-node-b"></span><span class="analysis-node analysis-node-c"></span>
+            <div class="analysis-core"><strong>✦</strong><span>DBTI / CORE</span></div>
+          </div>
+          <div class="analysis-status"><span class="analysis-chip"><i></i> MODEL ONLINE</span><strong id="analysis-percent">00%</strong></div>
+          <p class="kicker">DBTI / DREAM INFERENCE</p>
+          <h2>正在重组你的<br /><em>梦境信号</em></h2>
+          <p class="loading-sub">扫描记忆残片 · 对齐情绪轨迹 · 生成唯一类型</p>
+          <div class="loading-stream" aria-hidden="true"><span>memory fragments</span><span>emotion vectors</span><span>type signature</span></div>
         </div>
       </section>
 
